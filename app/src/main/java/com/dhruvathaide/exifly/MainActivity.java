@@ -18,6 +18,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.EdgeToEdge;
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
@@ -65,6 +66,14 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
             new ActivityResultContracts.RequestMultiplePermissions(),
             answers -> onStoragePermission(!answers.isEmpty() && !answers.containsValue(false)));
 
+    /** Closing the screen would end the access to shared photos that are still waiting. */
+    private final OnBackPressedCallback stayOpen = new OnBackPressedCallback(false) {
+        @Override
+        public void handleOnBackPressed() {
+            moveTaskToBack(true);
+        }
+    };
+
     private ActivityMainBinding views;
     private MainViewModel model;
     private PhotoAdapter adapter;
@@ -80,6 +89,7 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
         padForSystemBars();
         setUpList();
         setUpActions();
+        getOnBackPressedDispatcher().addCallback(this, stayOpen);
         model.state().observe(this, this::render);
         if (savedInstanceState == null) playDemo();
         if (model.claimLaunchIntent()) importShared(getIntent());
@@ -159,6 +169,7 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
 
     private void renderAction(MainState state) {
         int cleaning = state.count(PhotoItem.Stage.CLEANING);
+        stayOpen.setEnabled(cleaning > 0);
         views.progress.setVisibility(state.isBusy() ? View.VISIBLE : View.INVISIBLE);
         if (cleaning > 0) {
             views.progress.setMax(state.batchSize());
