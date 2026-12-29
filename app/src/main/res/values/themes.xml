@@ -1,13 +1,75 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
     <style name="Base.Theme.Exifly" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+        <item name="colorPrimary">@color/accent</item>
+        <item name="colorOnPrimary">@color/on_accent</item>
+        <item name="colorPrimaryContainer">@color/accent_dim</item>
+        <item name="colorOnPrimaryContainer">@color/on_accent_dim</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/accent_dim</item>
+        <item name="colorOnSecondaryContainer">@color/on_accent_dim</item>
+        <item name="colorError">@color/exposed</item>
+        <item name="android:colorBackground">@color/background</item>
+        <item name="colorOnBackground">@color/ink</item>
+        <item name="colorSurface">@color/background</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/ink_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/background</item>
+        <item name="colorSurfaceContainerLow">@color/surface</item>
+        <item name="colorSurfaceContainer">@color/surface</item>
+        <item name="colorSurfaceContainerHigh">@color/surface</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_dim</item>
+        <item name="colorOutline">@color/ink_muted</item>
+        <item name="colorOutlineVariant">@color/line</item>
+
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.Exifly.Headline</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.Exifly.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.Exifly.Subtitle</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.Exifly.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.Exifly.Detail</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.Exifly.Button</item>
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="fontFamily">@font/plex_sans</item>
+
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Exifly.BottomSheet</item>
+        <item name="android:windowBackground">@color/background</item>
     </style>
 
-    <style name="Theme.Exifly" parent="Theme.Material3.Dark.NoActionBar">
-        <item name="colorPrimary">#2C5364</item>
-        <item name="colorSurface">#0F2027</item>
+    <style name="Theme.Exifly" parent="Base.Theme.Exifly" />
+
+    <style name="ThemeOverlay.Exifly.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Exifly.BottomSheet</item>
     </style>
 
+    <style name="Widget.Exifly.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@color/surface</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Exifly.Sheet</item>
+    </style>
+
+    <style name="ShapeAppearance.Exifly.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">12dp</item>
+        <item name="cornerSizeTopRight">12dp</item>
+    </style>
+
+    <style name="ShapeAppearance.Exifly.Thumbnail" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">4dp</item>
+    </style>
+
+    <style name="Widget.Exifly.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">8dp</item>
+    </style>
+
+    <style name="Widget.Exifly.Button.Quiet" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">8dp</item>
+        <item name="strokeColor">@color/line</item>
+    </style>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Exifly" parent="Base.Theme.Exifly">
+        <item name="android:windowSplashScreenBackground">@color/background</item>
+    </style>
+</resources>

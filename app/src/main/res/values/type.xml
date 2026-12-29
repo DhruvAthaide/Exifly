@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="TextAppearance.Exifly.Headline" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/plex_sans_semibold</item>
+        <item name="android:fontFamily">@font/plex_sans_semibold</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:letterSpacing">-0.015</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Exifly.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/plex_sans_semibold</item>
+        <item name="android:fontFamily">@font/plex_sans_semibold</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Exifly.Subtitle" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/plex_sans_medium</item>
+        <item name="android:fontFamily">@font/plex_sans_medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Exifly.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/plex_sans</item>
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+
+    <style name="TextAppearance.Exifly.Detail" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/plex_sans</item>
+        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink_muted</item>
+    </style>
+
+    <style name="TextAppearance.Exifly.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/plex_sans_medium</item>
+        <item name="android:fontFamily">@font/plex_sans_medium</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <!-- Values read from a photo are always set in the monospaced face. -->
+    <style name="TextAppearance.Exifly.Value" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/plex_mono_regular</item>
+        <item name="android:fontFamily">@font/plex_mono_regular</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">@color/ink</item>
+    </style>
+</resources>
