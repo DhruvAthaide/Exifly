@@ -150,7 +150,7 @@ public final class MainViewModel extends AndroidViewModel {
 
     /** Last stop for errors on the worker threads. Without it a photo would stay in progress forever. */
     private static Reason reasonFor(Exception error) {
-        Log.w(LOG_TAG, "A photo could not be processed", error);
+        Log.w(LOG_TAG, "A photo could not be processed: " + error.getClass().getSimpleName());
         if (error instanceof ImageException known) return known.reason;
         // Problems with the photo itself have their own type, so this one came from writing a copy.
         return error instanceof IOException ? Reason.NOT_SAVED : Reason.DAMAGED;
@@ -171,7 +171,7 @@ public final class MainViewModel extends AndroidViewModel {
             if (cursor != null && cursor.moveToFirst() && !cursor.isNull(0)) return cursor.getString(0);
         } catch (RuntimeException e) {
             // Any app can provide the photo, and a missing name must not stop it from being cleaned.
-            Log.w(LOG_TAG, "The photo has no readable name", e);
+            Log.w(LOG_TAG, "The photo has no readable name: " + e.getClass().getSimpleName());
         }
         return "";
     }
