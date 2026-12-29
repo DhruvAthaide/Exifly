@@ -12,6 +12,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -50,6 +51,7 @@ import java.util.List;
 
 public final class MainActivity extends AppCompatActivity implements DetailsSheet.Host {
 
+    private static final String LOG_TAG = "Exifly";
     private static final String[] PICKER_TYPES = {
             "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif"};
     private static final String[] STORAGE_PERMISSIONS = {
@@ -206,20 +208,33 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
         boolean fromHistory = (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
         if (fromHistory) return;
 
-        List<Uri> shared = new ArrayList<>();
-        if (Intent.ACTION_SEND.equals(intent.getAction())) {
-            shared.add(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class));
-        } else if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
-            List<Uri> many = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
-            if (many != null) shared.addAll(many);
-        } else {
-            return;
-        }
-        shared.removeIf(uri -> uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme()));
+        boolean isShare = Intent.ACTION_SEND.equals(intent.getAction())
+                || Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction());
+        if (!isShare) return;
+
+        List<Uri> shared = sharedLinks(intent);
         if (shared.isEmpty()) {
             showMessage(R.string.nothing_shared);
         } else {
             model.add(shared);
+        }
+    }
+
+    private static List<Uri> sharedLinks(Intent intent) {
+        List<Uri> links = new ArrayList<>();
+        try {
+            if (Intent.ACTION_SEND.equals(intent.getAction())) {
+                links.add(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class));
+            } else {
+                List<Uri> many = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+                if (many != null) links.addAll(many);
+            }
+            links.removeIf(uri -> uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme()));
+            return links;
+        } catch (RuntimeException e) {
+            // Older Android versions pass on whatever the other app sent, even values of the wrong type.
+            Log.w(LOG_TAG, "Malformed share: " + e.getClass().getSimpleName());
+            return List.of();
         }
     }
 
