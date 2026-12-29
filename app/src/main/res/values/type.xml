@@ -24,15 +24,15 @@
     </style>
 
     <style name="TextAppearance.Exifly.Body" parent="TextAppearance.Material3.BodyLarge">
-        <item name="fontFamily">@font/plex_sans</item>
-        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="fontFamily">@font/plex_sans_regular</item>
+        <item name="android:fontFamily">@font/plex_sans_regular</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/ink</item>
     </style>
 
     <style name="TextAppearance.Exifly.Detail" parent="TextAppearance.Material3.BodyMedium">
-        <item name="fontFamily">@font/plex_sans</item>
-        <item name="android:fontFamily">@font/plex_sans</item>
+        <item name="fontFamily">@font/plex_sans_regular</item>
+        <item name="android:fontFamily">@font/plex_sans_regular</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">@color/ink_muted</item>
     </style>
