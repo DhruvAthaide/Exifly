@@ -115,6 +115,25 @@ public class PhotoProcessorTest {
     }
 
     @Test
+    public void clean_everyOrientation_isKept() throws IOException {
+        for (int orientation = 1; orientation <= 8; orientation++) {
+            Uri source = photo("baseline.jpg");
+            ExifInterface tagged = new ExifInterface(new File(source.getPath()));
+            tagged.setAttribute(ExifInterface.TAG_ORIENTATION, String.valueOf(orientation));
+            tagged.saveAttributes();
+
+            Uri cleaned = PhotoProcessor.clean(context, source, "exifly_test").uri();
+            saved.add(cleaned);
+            try (InputStream in = context.getContentResolver().openInputStream(cleaned)) {
+                assertNotNull(in);
+                int kept = new ExifInterface(in).getAttributeInt(ExifInterface.TAG_ORIENTATION, 0);
+                // A photo that is already upright needs no flag.
+                assertEquals(orientation, Math.max(kept, ExifInterface.ORIENTATION_NORMAL));
+            }
+        }
+    }
+
+    @Test
     public void clean_finishedOrFailed_leavesNoPrivateCopies() throws IOException {
         saved.add(PhotoProcessor.clean(context, photo("baseline.jpg"), "exifly_test").uri());
         assertThrows(ImageException.class, () -> PhotoProcessor.clean(
