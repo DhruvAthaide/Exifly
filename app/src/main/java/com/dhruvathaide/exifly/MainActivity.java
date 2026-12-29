@@ -45,19 +45,23 @@ import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.transition.MaterialFadeThrough;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public final class MainActivity extends AppCompatActivity implements DetailsSheet.Host {
 
     private static final String[] PICKER_TYPES = {
             "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif"};
+    private static final String[] STORAGE_PERMISSIONS = {
+            Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
     private static final int COLUMN_WIDTH_DP = 420;
     private static final long DEMO_DELAY_MILLIS = 1100;
 
     private final ActivityResultLauncher<String[]> photoPicker = registerForActivityResult(
             new ActivityResultContracts.OpenMultipleDocuments(), this::addPhotos);
-    private final ActivityResultLauncher<String> storagePermission = registerForActivityResult(
-            new ActivityResultContracts.RequestPermission(), this::onStoragePermission);
+    private final ActivityResultLauncher<String[]> storagePermission = registerForActivityResult(
+            new ActivityResultContracts.RequestMultiplePermissions(),
+            answers -> onStoragePermission(!answers.isEmpty() && !answers.containsValue(false)));
 
     private ActivityMainBinding views;
     private MainViewModel model;
@@ -221,10 +225,10 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
 
     private void clean() {
         boolean needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
-                && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                != PackageManager.PERMISSION_GRANTED;
+                && Arrays.stream(STORAGE_PERMISSIONS).anyMatch(permission ->
+                ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED);
         if (needsPermission) {
-            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            storagePermission.launch(STORAGE_PERMISSIONS);
         } else {
             model.cleanAll();
         }

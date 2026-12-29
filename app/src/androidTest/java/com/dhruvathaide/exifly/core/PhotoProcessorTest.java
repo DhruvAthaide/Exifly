@@ -42,11 +42,13 @@ public class PhotoProcessorTest {
     @Before
     public void allowSaving() throws IOException {
         if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) return;
-        ParcelFileDescriptor result = InstrumentationRegistry.getInstrumentation().getUiAutomation()
-                .executeShellCommand("pm grant " + context.getPackageName() + " "
-                        + Manifest.permission.WRITE_EXTERNAL_STORAGE);
-        try (InputStream done = new ParcelFileDescriptor.AutoCloseInputStream(result)) {
-            while (done.read() != -1) continue;
+        for (String permission : new String[] {
+                Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE}) {
+            ParcelFileDescriptor result = InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                    .executeShellCommand("pm grant " + context.getPackageName() + " " + permission);
+            try (InputStream done = new ParcelFileDescriptor.AutoCloseInputStream(result)) {
+                while (done.read() != -1) continue;
+            }
         }
     }
 
