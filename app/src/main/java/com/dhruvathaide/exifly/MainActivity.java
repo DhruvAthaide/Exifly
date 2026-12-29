@@ -96,8 +96,7 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
         ViewCompat.setOnApplyWindowInsetsListener(views.getRoot(), (root, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            root.setPadding(bars.left, 0, bars.right, 0);
-            views.appBar.setPadding(0, bars.top, 0, 0);
+            root.setPadding(bars.left, bars.top, bars.right, 0);
             views.actions.setPadding(0, 0, 0, bars.bottom);
             return WindowInsetsCompat.CONSUMED;
         });

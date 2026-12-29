@@ -7,6 +7,14 @@
     android:orientation="vertical"
     tools:context=".MainActivity">
 
+    <com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        app:contentInsetStart="@dimen/edge"
+        app:menu="@menu/main"
+        app:title="@string/app_name" />
+
     <androidx.coordinatorlayout.widget.CoordinatorLayout
         android:id="@+id/content"
         android:layout_width="match_parent"
@@ -20,15 +28,6 @@
             android:background="@color/background"
             app:elevation="0dp"
             app:liftOnScroll="false">
-
-            <com.google.android.material.appbar.MaterialToolbar
-                android:id="@+id/toolbar"
-                android:layout_width="match_parent"
-                android:layout_height="?attr/actionBarSize"
-                app:contentInsetStart="@dimen/edge"
-                app:layout_scrollFlags="noScroll"
-                app:menu="@menu/main"
-                app:title="@string/app_name" />
 
             <LinearLayout
                 android:id="@+id/summary"
