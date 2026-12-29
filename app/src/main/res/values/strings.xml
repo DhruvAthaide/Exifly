@@ -39,8 +39,8 @@
     <string name="title_nothing">No hidden details found</string>
     <string name="title_unusable">Nothing here can be cleaned</string>
     <string name="subtitle_busy">This happens on your phone.</string>
-    <string name="subtitle_ready">Exifly saves clean copies and leaves your originals alone.</string>
-    <string name="subtitle_cleaned">Clean copies are in %1$s. Your originals still contain the details.</string>
+    <string name="subtitle_ready">Nothing is saved until you tap the button below. Your originals stay unchanged.</string>
+    <string name="subtitle_cleaned">Clean copies are in %1$s. Share those, because your originals are unchanged.</string>
     <string name="subtitle_unusable">Tap a photo to see why.</string>
     <plurals name="subtitle_partly_cleaned">
         <item quantity="one">%d photo could not be cleaned.</item>
@@ -52,8 +52,8 @@
     <string name="action_add">Add photos</string>
     <string name="action_clear">Clear list</string>
     <plurals name="action_clean">
-        <item quantity="one">Clean %d photo</item>
-        <item quantity="other">Clean %d photos</item>
+        <item quantity="one">Save %d clean copy</item>
+        <item quantity="other">Save %d clean copies</item>
     </plurals>
     <plurals name="action_share">
         <item quantity="one">Share %d clean photo</item>
