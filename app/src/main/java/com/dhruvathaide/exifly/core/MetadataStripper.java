@@ -31,7 +31,7 @@ public final class MetadataStripper {
             "IHDR", "PLTE", "IDAT", "IEND", "tRNS", "cHRM", "gAMA", "iCCP", "sBIT", "sRGB",
             "cICP", "mDCV", "cLLI", "bKGD", "pHYs", "acTL", "fcTL", "fdAT");
 
-    // ponytail: ANMF frames are copied whole, parse their sub-chunks if hidden data ever turns up there
+    // ANMF frames of animated images are copied whole, without a look at the chunks inside each frame.
     private static final Set<String> WEBP_KEEP = Set.of(
             "VP8X", "VP8 ", "VP8L", "ALPH", "ANIM", "ANMF", "ICCP");
 

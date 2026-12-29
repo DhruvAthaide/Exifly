@@ -54,6 +54,7 @@ Clean copies are saved in `Pictures/CleanExif`.
 
 - The video inside a Motion Photo and the brightness layer of an Ultra HDR photo are extra data in the file, so they are removed too.
 - Newer Android versions can hide the exact coordinates from apps. Exifly then tells you that a location is stored, without showing where. The clean copy never contains it.
+- In animated WebP images, the single frames are copied as they are and not searched for hidden data. All metadata around them is removed.
 - Exifly removes data stored in the file. It cannot remove what is visible in the picture, such as a street sign.
 
 ## Privacy
