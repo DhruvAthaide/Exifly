@@ -33,6 +33,7 @@ final class PhotoText {
 
     static String location(Context context, PhotoReport report) {
         if (report.location() != null) return coordinates(report.location());
+        if (report.kinds().contains(MetadataKind.UNREADABLE)) return context.getString(R.string.location_unknown);
         return context.getString(report.hasLocation() ? R.string.location_hidden : R.string.location_none);
     }
 
@@ -70,6 +71,7 @@ final class PhotoText {
             case EMBEDDED_IMAGE -> R.string.kind_embedded_image;
             case TRAILING_DATA -> R.string.kind_trailing_data;
             case OTHER -> R.string.kind_other;
+            case UNREADABLE -> R.string.kind_unreadable;
         };
     }
 

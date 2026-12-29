@@ -73,7 +73,8 @@
     <string name="status_nothing">No hidden details</string>
     <string name="details_removed">Details removed from the clean copy</string>
     <string name="location_hidden">Location stored, exact place hidden by Android</string>
-    <string name="location_none">No location</string>
+    <string name="location_none">None found</string>
+    <string name="location_unknown">Could not be read on this phone</string>
 
     <!-- Details of one photo -->
     <string name="details_ready">Anyone who receives this file can read the following.</string>
@@ -99,6 +100,7 @@
     <string name="kind_embedded_image">Preview images</string>
     <string name="kind_trailing_data">Extra data after the picture</string>
     <string name="kind_other">Data from other apps</string>
+    <string name="kind_unreadable">Details this phone cannot read</string>
 
     <!-- Problems -->
     <string name="error_unsupported">This format is not supported on this phone. Exifly cleans JPEG, PNG and WebP, plus HEIC and AVIF on newer phones.</string>

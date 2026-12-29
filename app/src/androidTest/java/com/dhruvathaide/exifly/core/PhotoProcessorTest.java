@@ -72,6 +72,18 @@ public class PhotoProcessorTest {
     }
 
     @Test
+    public void inspect_heicTheLibraryCannotParse_isNotCalledClean() throws IOException {
+        byte[] header = {0, 0, 0, 24, 'f', 't', 'y', 'p', 'm', 'i', 'f', '1', 0, 0, 0, 0,
+                'm', 'i', 'f', '1', 'h', 'e', 'i', 'x', 0, 0, 0, 8, 'm', 'd', 'a', 't'};
+        Uri photo = photo("unparsed.heic", header);
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            assertThrows(ImageException.class, () -> PhotoProcessor.inspect(context, photo));
+        } else {
+            assertFalse(PhotoProcessor.inspect(context, photo).isClean());
+        }
+    }
+
+    @Test
     public void clean_taggedPhoto_savesAnIdenticalPictureWithoutMetadata() throws IOException {
         for (String name : new String[] {"baseline.jpg", "progressive.jpg", "tagged.png", "tagged.webp"}) {
             Uri source = photo(name);
@@ -106,6 +118,15 @@ public class PhotoProcessorTest {
             for (int count = in.read(buffer); count != -1; count = in.read(buffer)) out.write(buffer, 0, count);
         }
         return Uri.fromFile(copy);
+    }
+
+    private Uri photo(String name, byte[] content) throws IOException {
+        File file = new File(context.getCacheDir(), name);
+        copies.add(file);
+        try (OutputStream out = new FileOutputStream(file)) {
+            out.write(content);
+        }
+        return Uri.fromFile(file);
     }
 
     private Bitmap decode(Uri uri) throws IOException {

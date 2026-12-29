@@ -1,5 +1,7 @@
 package com.dhruvathaide.exifly.core;
 
+import android.os.Build;
+
 import androidx.exifinterface.media.ExifInterface;
 
 import com.dhruvathaide.exifly.core.ImageException.Reason;
@@ -44,6 +46,9 @@ public final class MetadataReader {
         if (format == ImageFormat.UNSUPPORTED) {
             throw new ImageException(Reason.UNSUPPORTED, "Not a JPEG, PNG, WebP, HEIC or AVIF file");
         }
+        if (format == ImageFormat.HEIF && Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            throw new ImageException(Reason.UNSUPPORTED, "HEIC needs Android 9 or newer");
+        }
         ExifInterface exif = new ExifInterface(file);
         List<Tag> tags = readTags(exif);
         double[] coordinates = exif.getLatLong();
@@ -69,10 +74,15 @@ public final class MetadataReader {
         return tags;
     }
 
+    /**
+     * ExifInterface finds nothing, without an error, in files it cannot parse. The image width is
+     * always set after a successful read, so a missing width means the content is unknown.
+     */
     private static Set<MetadataKind> heifKinds(ExifInterface exif, List<Tag> tags) {
         Set<MetadataKind> kinds = EnumSet.noneOf(MetadataKind.class);
         if (!tags.isEmpty()) kinds.add(MetadataKind.EXIF);
         if (exif.hasAttribute(ExifInterface.TAG_XMP)) kinds.add(MetadataKind.XMP);
+        if (exif.getAttributeInt(ExifInterface.TAG_IMAGE_WIDTH, 0) <= 0) kinds.add(MetadataKind.UNREADABLE);
         return kinds;
     }
 

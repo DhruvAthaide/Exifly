@@ -54,7 +54,8 @@ public class MetadataStripperTest {
 
     @Test
     public void scan_taggedFiles_reportsWhatIsInside() throws IOException {
-        assertEquals(EnumSet.allOf(MetadataKind.class), MetadataStripper.scan(ByteBuffer.wrap(load("baseline.jpg"))));
+        assertEquals(EnumSet.complementOf(EnumSet.of(MetadataKind.UNREADABLE)),
+                MetadataStripper.scan(ByteBuffer.wrap(load("baseline.jpg"))));
         assertEquals(
                 EnumSet.of(MetadataKind.EXIF, MetadataKind.XMP, MetadataKind.COMMENT, MetadataKind.TRAILING_DATA),
                 MetadataStripper.scan(ByteBuffer.wrap(load("tagged.png"))));

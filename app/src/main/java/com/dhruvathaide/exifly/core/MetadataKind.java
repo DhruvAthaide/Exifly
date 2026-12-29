@@ -8,5 +8,7 @@ public enum MetadataKind {
     COMMENT,
     EMBEDDED_IMAGE,
     TRAILING_DATA,
-    OTHER
+    OTHER,
+    /** The phone could not read the file well enough to say what it holds. */
+    UNREADABLE
 }
