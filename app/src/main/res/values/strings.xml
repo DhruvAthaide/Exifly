@@ -89,7 +89,7 @@
     <string name="no_map">This phone has no map app.</string>
     <plurals name="tags_title">
         <item quantity="one">%d value found</item>
-        <item quantity="other">All %d values found</item>
+        <item quantity="other">%d values found</item>
     </plurals>
 
     <!-- Kinds of metadata -->

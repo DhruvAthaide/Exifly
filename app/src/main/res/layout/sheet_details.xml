@@ -81,7 +81,8 @@
             android:layout_marginTop="20dp"
             android:accessibilityHeading="true"
             android:textAppearance="?attr/textAppearanceTitleMedium"
-            tools:text="All 14 values" />
+            android:visibility="gone"
+            tools:text="14 values found" />
 
         <LinearLayout
             android:id="@+id/tags"

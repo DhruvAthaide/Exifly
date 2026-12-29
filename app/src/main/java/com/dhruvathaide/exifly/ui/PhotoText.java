@@ -39,6 +39,8 @@ final class PhotoText {
 
     static String takenAt(String exifDate) {
         SimpleDateFormat exif = new SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.US);
+        // Cameras without a set clock write zeros, which would otherwise be read as a real date.
+        exif.setLenient(false);
         try {
             return DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(exif.parse(exifDate));
         } catch (ParseException e) {

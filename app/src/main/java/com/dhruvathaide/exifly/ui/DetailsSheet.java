@@ -39,6 +39,7 @@ public final class DetailsSheet extends BottomSheetDialogFragment {
 
     private SheetDetailsBinding views;
     private MainViewModel model;
+    private PhotoItem shown;
 
     public static DetailsSheet create(long photoId) {
         Bundle arguments = new Bundle();
@@ -69,9 +70,12 @@ public final class DetailsSheet extends BottomSheetDialogFragment {
     public void onDestroyView() {
         super.onDestroyView();
         views = null;
+        shown = null;
     }
 
     private void render(PhotoItem photo) {
+        if (photo.equals(shown)) return;
+        shown = photo;
         Context context = requireContext();
         PhotoReport report = photo.report();
         model.thumbnails().load(views.preview, photo.source(), PREVIEW_SIZE);
@@ -114,7 +118,7 @@ public final class DetailsSheet extends BottomSheetDialogFragment {
         return switch (photo.stage()) {
             case CHECKING -> getString(R.string.status_checking);
             case CLEANING -> getString(R.string.status_cleaning);
-            case CLEANED -> getString(R.string.details_cleaned);
+            case CLEANED -> getString(photo.report().isClean() ? R.string.status_cleaned : R.string.details_cleaned);
             case FAILED -> getString(PhotoText.error(photo.error()));
             case READY -> getString(photo.report().isClean() ? R.string.status_nothing : R.string.details_ready);
         };
