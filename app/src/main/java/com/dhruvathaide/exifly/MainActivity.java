@@ -35,6 +35,7 @@ import androidx.transition.TransitionManager;
 import com.dhruvathaide.exifly.core.ImageFormat;
 import com.dhruvathaide.exifly.core.Preferences;
 import com.dhruvathaide.exifly.databinding.ActivityMainBinding;
+import com.dhruvathaide.exifly.ui.DetailsSheet;
 import com.dhruvathaide.exifly.ui.MainState;
 import com.dhruvathaide.exifly.ui.MainViewModel;
 import com.dhruvathaide.exifly.ui.PhotoAdapter;
@@ -46,7 +47,7 @@ import com.google.android.material.transition.MaterialFadeThrough;
 import java.util.ArrayList;
 import java.util.List;
 
-public final class MainActivity extends AppCompatActivity {
+public final class MainActivity extends AppCompatActivity implements DetailsSheet.Host {
 
     private static final String[] PICKER_TYPES = {
             "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif"};
@@ -241,6 +242,7 @@ public final class MainActivity extends AppCompatActivity {
                 .show();
     }
 
+    @Override
     public void share(List<PhotoItem> cleaned) {
         ArrayList<Uri> links = new ArrayList<>();
         for (PhotoItem photo : cleaned) links.add(photo.cleaned().uri());
@@ -268,6 +270,9 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void openDetails(PhotoItem photo) {
+        boolean open = getSupportFragmentManager().findFragmentByTag(DetailsSheet.TAG) != null;
+        if (open || getSupportFragmentManager().isStateSaved()) return;
+        DetailsSheet.create(photo.id()).show(getSupportFragmentManager(), DetailsSheet.TAG);
     }
 
     private void showMessage(@StringRes int message) {

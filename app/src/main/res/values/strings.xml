@@ -75,6 +75,22 @@
     <string name="location_hidden">Location stored, exact place hidden by Android</string>
     <string name="location_none">No location</string>
 
+    <!-- Details of one photo -->
+    <string name="details_ready">Anyone who receives this file can read the following.</string>
+    <string name="details_cleaned">The clean copy contains none of the following.</string>
+    <string name="fact_place">Place</string>
+    <string name="fact_camera">Camera</string>
+    <string name="fact_taken">Taken</string>
+    <string name="fact_kinds">Stored as</string>
+    <string name="action_map">Show place on a map</string>
+    <string name="action_share_one">Share clean copy</string>
+    <string name="action_remove">Remove from list</string>
+    <string name="no_map">This phone has no map app.</string>
+    <plurals name="tags_title">
+        <item quantity="one">%d value found</item>
+        <item quantity="other">All %d values found</item>
+    </plurals>
+
     <!-- Kinds of metadata -->
     <string name="kind_exif">Camera data (EXIF)</string>
     <string name="kind_xmp">Editing data (XMP)</string>
