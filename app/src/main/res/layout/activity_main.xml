@@ -99,13 +99,14 @@
                     android:text="@string/sample_labels"
                     android:textAppearance="@style/TextAppearance.Exifly.Value"
                     android:textColor="@color/ink_muted"
-                    android:textSize="16sp"
-                    app:lineHeight="30sp"
+                    android:textSize="16dp"
+                    app:lineHeight="30dp"
                     app:layout_constraintBottom_toTopOf="@id/empty_title"
                     app:layout_constraintStart_toStartOf="@id/empty_title"
                     app:layout_constraintTop_toTopOf="parent"
                     app:layout_constraintVertical_bias="0.4"
-                    app:layout_constraintVertical_chainStyle="packed" />
+                    app:layout_constraintVertical_chainStyle="packed"
+                    tools:ignore="SpUsage" />
 
                 <com.dhruvathaide.exifly.ui.RedactedTextView
                     android:id="@+id/sample"
@@ -115,10 +116,11 @@
                     android:contentDescription="@string/sample_description"
                     android:text="@string/sample_values"
                     android:textAppearance="@style/TextAppearance.Exifly.Value"
-                    android:textSize="16sp"
-                    app:lineHeight="30sp"
+                    android:textSize="16dp"
+                    app:lineHeight="30dp"
                     app:layout_constraintStart_toEndOf="@id/sample_labels"
-                    app:layout_constraintTop_toTopOf="@id/sample_labels" />
+                    app:layout_constraintTop_toTopOf="@id/sample_labels"
+                    tools:ignore="SpUsage" />
 
                 <TextView
                     android:id="@+id/empty_title"

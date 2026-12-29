@@ -91,7 +91,11 @@ public final class MainActivity extends AppCompatActivity implements DetailsShee
         setUpActions();
         getOnBackPressedDispatcher().addCallback(this, stayOpen);
         model.state().observe(this, this::render);
-        if (savedInstanceState == null) playDemo();
+        if (savedInstanceState == null) {
+            playDemo();
+        } else {
+            views.sample.setRedacted(true);
+        }
         if (model.claimLaunchIntent()) importShared(getIntent());
     }
 
