@@ -35,6 +35,8 @@ public final class MetadataReader {
             ExifInterface.TAG_PHOTOGRAPHIC_SENSITIVITY, ExifInterface.TAG_FOCAL_LENGTH,
             ExifInterface.TAG_FOCAL_LENGTH_IN_35MM_FILM, ExifInterface.TAG_FLASH, ExifInterface.TAG_WHITE_BALANCE};
 
+    private static final int MAX_VALUE_LENGTH = 500;
+
     private MetadataReader() {}
 
     /**
@@ -107,6 +109,7 @@ public final class MetadataReader {
     private static String clean(String value) {
         if (value == null) return null;
         String trimmed = value.replace("\0", "").trim();
-        return trimmed.isEmpty() ? null : trimmed;
+        if (trimmed.isEmpty()) return null;
+        return trimmed.length() > MAX_VALUE_LENGTH ? trimmed.substring(0, MAX_VALUE_LENGTH) + "\u2026" : trimmed;
     }
 }
