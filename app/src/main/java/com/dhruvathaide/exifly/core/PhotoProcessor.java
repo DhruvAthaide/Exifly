@@ -42,6 +42,8 @@ public final class PhotoProcessor {
         try {
             importPhoto(context, source, copy);
             return MetadataReader.read(copy, map(copy));
+        } catch (OutOfMemoryError e) {
+            throw tooLarge(e);
         } finally {
             copy.delete();
         }
@@ -63,6 +65,8 @@ public final class PhotoProcessor {
             }
             verify(cleaned);
             return new CleanedPhoto(GalleryStore.save(context, cleaned, baseName, format), format);
+        } catch (OutOfMemoryError e) {
+            throw tooLarge(e);
         } finally {
             original.delete();
             converted.delete();
@@ -128,9 +132,12 @@ public final class PhotoProcessor {
                     (decoder, info, src) -> decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE));
         } catch (ImageDecoder.DecodeException e) {
             throw new ImageException(Reason.UNSUPPORTED, "This phone cannot decode the photo", e);
-        } catch (OutOfMemoryError e) {
-            throw new ImageException(Reason.TOO_LARGE, "Not enough memory to convert the photo", e);
         }
+    }
+
+    /** A damaged or hostile file can claim any size, so this is a normal outcome and not a crash. */
+    private static ImageException tooLarge(OutOfMemoryError cause) {
+        return new ImageException(Reason.TOO_LARGE, "Not enough memory for the photo", cause);
     }
 
     private static ByteBuffer map(File file) throws IOException {

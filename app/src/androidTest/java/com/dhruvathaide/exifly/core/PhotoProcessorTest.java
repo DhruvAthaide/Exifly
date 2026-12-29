@@ -28,6 +28,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -81,6 +83,17 @@ public class PhotoProcessorTest {
         } else {
             assertFalse(PhotoProcessor.inspect(context, photo).isClean());
         }
+    }
+
+    @Test
+    public void inspect_hugeDeclaredBlock_failsWithoutCrashing() throws IOException {
+        byte[] png = ByteBuffer.allocate(41)
+                .putLong(0x89504E470D0A1A0AL)
+                .putInt(13).put("IHDR".getBytes(StandardCharsets.US_ASCII)).put(new byte[17])
+                .putInt(0x7FFFFFF0).put("eXIf".getBytes(StandardCharsets.US_ASCII))
+                .array();
+        Uri photo = photo("huge.png", png);
+        assertThrows(ImageException.class, () -> PhotoProcessor.inspect(context, photo));
     }
 
     @Test
