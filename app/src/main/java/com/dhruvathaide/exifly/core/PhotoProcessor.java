@@ -114,7 +114,8 @@ public final class PhotoProcessor {
             throw e;
         } catch (IOException | RuntimeException e) {
             // Other apps serve these files and can fail with any unchecked exception.
-            throw new ImageException(Reason.UNREADABLE, "The photo could not be read", e);
+            boolean storageFull = target.getUsableSpace() < COPY_BUFFER;
+            throw new ImageException(storageFull ? Reason.NOT_SAVED : Reason.UNREADABLE, "The photo could not be read", e);
         }
     }
 

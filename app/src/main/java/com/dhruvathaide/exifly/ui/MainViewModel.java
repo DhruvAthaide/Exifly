@@ -151,7 +151,9 @@ public final class MainViewModel extends AndroidViewModel {
     /** Last stop for errors on the worker threads. Without it a photo would stay in progress forever. */
     private static Reason reasonFor(Exception error) {
         Log.w(LOG_TAG, "A photo could not be processed", error);
-        return error instanceof ImageException known ? known.reason : Reason.DAMAGED;
+        if (error instanceof ImageException known) return known.reason;
+        // Problems with the photo itself have their own type, so this one came from writing a copy.
+        return error instanceof IOException ? Reason.NOT_SAVED : Reason.DAMAGED;
     }
 
     private void update(long id, UnaryOperator<PhotoItem> change) {
