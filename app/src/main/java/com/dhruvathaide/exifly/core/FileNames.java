@@ -1,11 +1,14 @@
 package com.dhruvathaide.exifly.core;
 
+import java.nio.charset.StandardCharsets;
 import java.util.UUID;
 
 /** Chooses names for cleaned photos. Neither kind includes an extension. */
 public final class FileNames {
 
     private static final int MAX_LENGTH = 100;
+    /** File systems allow 255 bytes, which must also fit the extension and a number for duplicates. */
+    private static final int MAX_BYTES = 200;
     private static final int RANDOM_LENGTH = 10;
 
     private FileNames() {}
@@ -21,6 +24,14 @@ public final class FileNames {
         String base = dot > 0 ? original.substring(0, dot) : original;
         String safe = base.replaceAll("[\\\\/:*?\"<>|\\p{Cntrl}]", "_").replaceAll("^\\.+", "").trim();
         if (safe.isEmpty()) return random();
-        return safe.length() > MAX_LENGTH ? safe.substring(0, MAX_LENGTH) : safe;
+        return shorten(safe);
+    }
+
+    private static String shorten(String name) {
+        int end = Math.min(name.length(), MAX_LENGTH);
+        while (name.substring(0, end).getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) end--;
+        // Never keep half of a two part character, such as an emoji.
+        if (end < name.length() && Character.isHighSurrogate(name.charAt(end - 1))) end--;
+        return name.substring(0, end);
     }
 }
