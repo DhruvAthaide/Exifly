@@ -13,4 +13,5 @@
     <color name="exposed">#B23A12</color>
     <color name="clean">#1C6B45</color>
     <color name="redaction">#13191D</color>
+    <color name="icon_background">#14151F</color>
 </resources>
