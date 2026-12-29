@@ -32,6 +32,7 @@ public final class PhotoProcessor {
     private static final int COPY_BUFFER = 64 * 1024;
     private static final int JPEG_QUALITY = 95;
     private static final String WORK_FOLDER = "work";
+    private static final long STARTED_MILLIS = System.currentTimeMillis();
 
     private PhotoProcessor() {}
 
@@ -74,11 +75,17 @@ public final class PhotoProcessor {
         }
     }
 
-    /** Removes copies left behind if Android stopped the app in the middle of a job. */
+    /**
+     * Removes copies left behind if Android stopped the app in the middle of a job. Newer files are
+     * kept, because another Exifly window may be working on them.
+     */
     public static void clearWorkFiles(Context context) {
         File[] leftovers = workFolder(context).listFiles();
         if (leftovers == null) return;
-        for (File file : leftovers) file.delete();
+        for (File file : leftovers) {
+            // Some file systems only store full seconds.
+            if (file.lastModified() < STARTED_MILLIS - 1000) file.delete();
+        }
     }
 
     private static void verify(File cleaned) throws IOException {
