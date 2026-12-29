@@ -12,16 +12,16 @@ public final class ScreenText {
     private ScreenText() {}
 
     public static String title(Context context, MainState state) {
-        int total = state.photos().size();
         int cleaned = state.count(Stage.CLEANED);
-        int withLocation = state.count(PhotoItem::revealsLocation);
-        int withDetails = state.count(photo -> photo.report() != null && !photo.report().isClean());
+        int withLocation = state.count(photo -> photo.canBeCleaned() && photo.revealsLocation());
+        int withDetails = state.count(photo -> photo.canBeCleaned() && !photo.report().isClean());
+        int checking = state.count(Stage.CHECKING);
 
         if (state.count(Stage.CLEANING) > 0) {
             int done = state.batchSize() - state.count(Stage.CLEANING);
             return context.getString(R.string.title_cleaning, done + 1, state.batchSize());
         }
-        if (state.count(Stage.CHECKING) > 0) return plural(context, R.plurals.title_checking, total);
+        if (checking > 0) return plural(context, R.plurals.title_checking, checking);
         if (state.canClean() == 0 && cleaned > 0) return plural(context, R.plurals.title_cleaned, cleaned);
         if (state.canClean() == 0) return context.getString(R.string.title_unusable);
         if (withLocation > 0) return plural(context, R.plurals.title_location, withLocation);
@@ -32,7 +32,7 @@ public final class ScreenText {
     public static String subtitle(Context context, MainState state) {
         int failed = state.count(Stage.FAILED);
         if (state.isBusy()) return context.getString(R.string.subtitle_busy);
-        if (state.count(Stage.CLEANED) > 0 && failed > 0) {
+        if (failed > 0 && failed < state.photos().size()) {
             return plural(context, R.plurals.subtitle_partly_cleaned, failed);
         }
         if (state.canClean() == 0 && failed > 0) return context.getString(R.string.subtitle_unusable);
