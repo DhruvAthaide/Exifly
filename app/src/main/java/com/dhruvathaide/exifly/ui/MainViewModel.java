@@ -76,10 +76,12 @@ public final class MainViewModel extends AndroidViewModel {
 
     @MainThread
     public void add(List<Uri> sources) {
-        Set<Uri> known = new HashSet<>();
-        for (PhotoItem photo : current().photos()) known.add(photo.source());
-
         List<PhotoItem> photos = new ArrayList<>(current().photos());
+        // Adding a photo again is how the user retries one that could not be opened.
+        photos.removeIf(photo -> photo.stage() == Stage.FAILED && sources.contains(photo.source()));
+        Set<Uri> known = new HashSet<>();
+        for (PhotoItem photo : photos) known.add(photo.source());
+
         List<PhotoItem> added = new ArrayList<>();
         for (Uri source : sources) {
             if (known.add(source)) added.add(PhotoItem.checking(nextId++, source, ""));

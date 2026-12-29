@@ -44,9 +44,10 @@ public record PhotoItem(
         return new PhotoItem(id, source, name, Stage.FAILED, report, null, reason);
     }
 
-    /** Photos that could not even be read are left out, and failed saves can be tried again. */
+    /** A failed save can be tried again. Every other failure would only repeat itself. */
     boolean canBeCleaned() {
-        return stage == Stage.READY || (stage == Stage.FAILED && report != null);
+        return stage == Stage.READY
+                || (stage == Stage.FAILED && report != null && error == ImageException.Reason.NOT_SAVED);
     }
 
     boolean revealsLocation() {
