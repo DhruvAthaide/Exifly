@@ -27,6 +27,8 @@ public final class ThumbnailLoader {
     private static final String LOG_TAG = "Exifly";
     private static final int THREADS = 2;
     private static final int CACHE_SHARE = 8;
+    /** Keeps panoramas and long screenshots below the size Android can draw. */
+    private static final int MAX_SIDE = 4096;
 
     private final ContentResolver resolver;
     private final Handler mainThread = new Handler(Looper.getMainLooper());
@@ -91,7 +93,8 @@ public final class ThumbnailLoader {
                 (decoder, info, source) -> {
                     int width = info.getSize().getWidth();
                     int height = info.getSize().getHeight();
-                    float scale = Math.min(1f, (float) request.size / Math.min(width, height));
+                    float scale = Math.min(1f, Math.min(
+                            (float) request.size / Math.min(width, height), (float) MAX_SIDE / Math.max(width, height)));
                     decoder.setTargetSize(Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)));
                 });
     }
@@ -103,7 +106,9 @@ public final class ThumbnailLoader {
             BitmapFactory.decodeStream(in, null, options);
         }
         options.inJustDecodeBounds = false;
-        options.inSampleSize = Math.max(1, Math.min(options.outWidth, options.outHeight) / request.size);
+        int longerSide = Math.max(options.outWidth, options.outHeight);
+        options.inSampleSize = Math.max(1, Math.max(
+                Math.min(options.outWidth, options.outHeight) / request.size, 2 * longerSide / MAX_SIDE));
         Bitmap bitmap;
         try (InputStream in = resolver.openInputStream(request.uri)) {
             bitmap = BitmapFactory.decodeStream(in, null, options);
