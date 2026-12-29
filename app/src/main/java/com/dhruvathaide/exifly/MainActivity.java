@@ -1,301 +1,276 @@
 package com.dhruvathaide.exifly;
 
+import android.Manifest;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ComponentName;
+import android.content.ContentResolver;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
 
+import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
+import androidx.annotation.StringRes;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.view.WindowCompat;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.core.content.ContextCompat;
+import androidx.core.content.IntentCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
+import androidx.recyclerview.widget.DefaultItemAnimator;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.transition.TransitionManager;
 
-import com.airbnb.lottie.LottieAnimationView;
-import com.dhruvathaide.exifly.core.MetadataManager;
-import com.dhruvathaide.exifly.core.MetadataInfo;
+import com.dhruvathaide.exifly.core.ImageFormat;
+import com.dhruvathaide.exifly.core.Preferences;
 import com.dhruvathaide.exifly.databinding.ActivityMainBinding;
+import com.dhruvathaide.exifly.ui.MainState;
+import com.dhruvathaide.exifly.ui.MainViewModel;
+import com.dhruvathaide.exifly.ui.PhotoAdapter;
+import com.dhruvathaide.exifly.ui.PhotoItem;
+import com.dhruvathaide.exifly.ui.ScreenText;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.transition.MaterialFadeThrough;
 
+import java.util.ArrayList;
 import java.util.List;
 
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+public final class MainActivity extends AppCompatActivity {
 
-public class MainActivity extends AppCompatActivity {
+    private static final String[] PICKER_TYPES = {
+            "image/jpeg", "image/png", "image/webp", "image/heic", "image/heif", "image/avif"};
+    private static final int COLUMN_WIDTH_DP = 420;
+    private static final long DEMO_DELAY_MILLIS = 1100;
 
-    private ActivityMainBinding binding;
-    private ImageAdapter adapter;
-    private final ExecutorService executor = Executors.newFixedThreadPool(4);
+    private final ActivityResultLauncher<String[]> photoPicker = registerForActivityResult(
+            new ActivityResultContracts.OpenMultipleDocuments(), this::addPhotos);
+    private final ActivityResultLauncher<String> storagePermission = registerForActivityResult(
+            new ActivityResultContracts.RequestPermission(), this::onStoragePermission);
 
-    private final ActivityResultLauncher<Intent> imagePicker =
-            registerForActivityResult(
-                    new ActivityResultContracts.StartActivityForResult(),
-                    result -> {
-                        if (result.getResultCode() == RESULT_OK &&
-                                result.getData() != null) {
-
-                            Intent data = result.getData();
-                            if (data.getClipData() != null) {
-                                ClipData clipData = data.getClipData();
-                                for (int i = 0; i < clipData.getItemCount(); i++) {
-                                    adapter.addImage(clipData.getItemAt(i).getUri());
-                                    analyzeMetadata(adapter.getItems().size() - 1);
-                                }
-                            } else if (data.getData() != null) {
-                                adapter.addImage(data.getData());
-                                analyzeMetadata(adapter.getItems().size() - 1);
-                            }
-                            animateImageAdded();
-                        }
-                    }
-            );
+    private ActivityMainBinding views;
+    private MainViewModel model;
+    private PhotoAdapter adapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
-        binding = ActivityMainBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
+        views = ActivityMainBinding.inflate(getLayoutInflater());
+        setContentView(views.getRoot());
+        model = new ViewModelProvider(this).get(MainViewModel.class);
 
-        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-
-        adapter = new ImageAdapter();
-        binding.recyclerView.setLayoutManager(
-                new androidx.recyclerview.widget.GridLayoutManager(this, 3)
-        );
-        binding.recyclerView.setAdapter(adapter);
-
-        adapter.setOnItemClickListener(this::showMetadataDialog);
-        adapter.setOnItemShareClickListener(item -> {
-            if (item.getCleanedUri() != null) {
-                shareImage(item.getCleanedUri());
-            }
-        });
-        
-        binding.selectArea.setOnClickListener(v -> openImagePicker());
-        binding.cleanButton.setOnClickListener(v -> cleanAllImages());
-        binding.shareAllFab.setOnClickListener(v -> shareAllCleanedImages());
-
-        // Mock Stats for "Dashboard" feel
-        binding.statImagesCleaned.setText("128");
-        binding.statStorageSaved.setText("45 MB");
-        
-        handleIncomingIntent(getIntent());
+        padForSystemBars();
+        setUpList();
+        setUpActions();
+        model.state().observe(this, this::render);
+        if (savedInstanceState == null) playDemo();
+        if (model.claimLaunchIntent()) importShared(getIntent());
     }
-    
+
     @Override
-    protected void onNewIntent(Intent intent) {
+    protected void onNewIntent(@NonNull Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
-        handleIncomingIntent(intent);
+        importShared(intent);
     }
 
-    private void handleIncomingIntent(Intent intent) {
-        if (intent == null) return;
-        String action = intent.getAction();
-        String type = intent.getType();
+    private void padForSystemBars() {
+        ViewCompat.setOnApplyWindowInsetsListener(views.getRoot(), (root, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            root.setPadding(bars.left, 0, bars.right, 0);
+            views.appBar.setPadding(0, bars.top, 0, 0);
+            views.actions.setPadding(0, 0, 0, bars.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+    }
 
-        if (Intent.ACTION_SEND.equals(action) && type != null) {
-            if (type.startsWith("image/")) {
-                Uri imageUri = intent.getParcelableExtra(Intent.EXTRA_STREAM);
-                if (imageUri != null) {
-                    adapter.addImage(imageUri);
-                    analyzeMetadata(adapter.getItems().size() - 1);
-                    animateImageAdded();
-                }
-            }
-        } else if (Intent.ACTION_SEND_MULTIPLE.equals(action) && type != null) {
-            if (type.startsWith("image/")) {
-                java.util.ArrayList<Uri> imageUris = intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM);
-                if (imageUris != null) {
-                    for (Uri uri : imageUris) {
-                        adapter.addImage(uri);
-                        analyzeMetadata(adapter.getItems().size() - 1);
-                    }
-                    animateImageAdded();
-                }
-            }
+    private void setUpList() {
+        adapter = new PhotoAdapter(model.thumbnails(), this::openDetails);
+        DefaultItemAnimator animator = new DefaultItemAnimator();
+        animator.setSupportsChangeAnimations(false);
+        Configuration screen = getResources().getConfiguration();
+        views.photos.setLayoutManager(
+                new GridLayoutManager(this, Math.max(1, screen.screenWidthDp / COLUMN_WIDTH_DP)));
+        views.photos.setItemAnimator(animator);
+        views.photos.setAdapter(adapter);
+    }
+
+    private void setUpActions() {
+        Preferences preferences = model.preferences();
+        views.keepNames.setChecked(preferences.keepNames());
+        views.keepNames.setOnCheckedChangeListener((button, checked) -> preferences.setKeepNames(checked));
+        views.toolbar.setOnMenuItemClickListener(this::onMenuItem);
+    }
+
+    private boolean onMenuItem(MenuItem item) {
+        if (item.getItemId() == R.id.add) {
+            openPicker();
+            return true;
         }
-    }
-
-    private void openImagePicker() {
-        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-        intent.setType("image/*");
-        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        imagePicker.launch(intent);
-    }
-
-    private void cleanAllImages() {
-        binding.lottie.setVisibility(LottieAnimationView.VISIBLE);
-        binding.lottie.playAnimation();
-
-        List<ImageModel> items = adapter.getItems();
-        boolean randomize = binding.switchRandomize.isChecked();
-        boolean removeDate = binding.switchRemoveDate.isChecked();
-
-        for (int i = 0; i < items.size(); i++) {
-            int index = i;
-            ImageModel item = items.get(i);
-            
-            if (item.getStatus() == ImageModel.STATUS_CLEANED) continue;
-
-            executor.execute(() -> {
-                try {
-                    String filename;
-                    if (randomize) {
-                         filename = java.util.UUID.randomUUID().toString().substring(0, 8) + ".jpg";
-                    } else if (removeDate) {
-                         filename = "clean_img_" + index + ".jpg";
-                    } else {
-                         filename = "clean_" + System.currentTimeMillis() + "_" + index + ".jpg";
-                    }
-
-                    Uri resultUri = MetadataManager.stripExif(
-                            this,
-                            item.getUri(),
-                            filename
-                    );
-
-                    runOnUiThread(() -> {
-                        item.setCleanedUri(resultUri);
-                        adapter.updateStatus(index, ImageModel.STATUS_CLEANED);
-                        updateShareFabVisibility();
-                    });
-
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    runOnUiThread(() ->
-                            adapter.updateStatus(index, ImageModel.STATUS_FAILED)
-                    );
-                }
-            });
+        if (item.getItemId() == R.id.clear) {
+            model.clear();
+            return true;
         }
-
-        binding.lottie.postDelayed(() -> {
-            binding.lottie.cancelAnimation();
-            binding.lottie.setVisibility(LottieAnimationView.GONE);
-        }, 2000);
+        return false;
     }
 
-    private void updateShareFabVisibility() {
-        boolean hasCleaned = false;
-        for (ImageModel item : adapter.getItems()) {
-            if (item.getStatus() == ImageModel.STATUS_CLEANED) {
-                hasCleaned = true;
-                break;
-            }
+    private void render(MainState state) {
+        boolean empty = state.photos().isEmpty();
+        if (empty != (views.empty.getVisibility() == View.VISIBLE)) {
+            TransitionManager.beginDelayedTransition((ViewGroup) views.content, new MaterialFadeThrough());
         }
-        if (hasCleaned) {
-             binding.shareAllFab.setVisibility(android.view.View.VISIBLE);
+        views.empty.setVisibility(empty ? View.VISIBLE : View.GONE);
+        views.photos.setVisibility(empty ? View.GONE : View.VISIBLE);
+        views.summary.setVisibility(empty ? View.GONE : View.VISIBLE);
+        views.toolbar.getMenu().findItem(R.id.add).setVisible(!empty);
+        views.toolbar.getMenu().findItem(R.id.clear).setVisible(!empty).setEnabled(!state.isBusy());
+        adapter.submitList(state.photos());
+
+        views.title.setText(ScreenText.title(this, state));
+        views.subtitle.setText(ScreenText.subtitle(this, state));
+        views.keepNames.setVisibility(state.canClean() > 0 ? View.VISIBLE : View.GONE);
+        renderTotals();
+        renderAction(state);
+    }
+
+    private void renderTotals() {
+        int cleaned = model.preferences().photosCleaned();
+        views.totals.setVisibility(cleaned > 0 ? View.VISIBLE : View.GONE);
+        views.totals.setText(ScreenText.totals(this, cleaned, model.preferences().locationsRemoved()));
+    }
+
+    private void renderAction(MainState state) {
+        int cleaning = state.count(PhotoItem.Stage.CLEANING);
+        views.progress.setVisibility(state.isBusy() ? View.VISIBLE : View.INVISIBLE);
+        if (cleaning > 0) {
+            views.progress.setMax(state.batchSize());
+            views.progress.setProgressCompat(state.batchSize() - cleaning, true);
         } else {
-             binding.shareAllFab.setVisibility(android.view.View.GONE);
+            views.progress.setMax(state.photos().size());
+            views.progress.setProgressCompat(state.photos().size() - state.count(PhotoItem.Stage.CHECKING), false);
         }
-    }
 
-    private void showMetadataDialog(ImageModel item) {
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog = 
-            new com.google.android.material.bottomsheet.BottomSheetDialog(this);
-        dialog.setContentView(R.layout.sheet_metadata);
-        
-        android.widget.ImageView thumb = dialog.findViewById(R.id.sheetThumb);
-        android.widget.TextView model = dialog.findViewById(R.id.sheetModel);
-        android.widget.TextView date = dialog.findViewById(R.id.sheetDate);
-        android.widget.TextView gps = dialog.findViewById(R.id.sheetGps);
-        android.widget.TextView raw = dialog.findViewById(R.id.sheetRaw); // New
-        android.widget.Button close = dialog.findViewById(R.id.btnClose);
-        android.widget.Button share = dialog.findViewById(R.id.btnShare);
-        com.google.android.material.button.MaterialButton openMap = dialog.findViewById(R.id.btnOpenMap);
-
-        if (thumb != null) thumb.setImageURI(item.getUri());
-        
-        MetadataInfo meta = item.getMetadata();
-        if (meta != null) {
-            model.setText(meta.deviceModel != null ? meta.deviceModel : "Unknown Device");
-            date.setText(meta.dateTime != null ? meta.dateTime : "No Date");
-            gps.setText(meta.gpsCoordinates != null ? meta.gpsCoordinates : "No GPS Data");
-            if (raw != null) raw.setText(meta.rawTags != null && !meta.rawTags.isEmpty() ? meta.rawTags : "No Raw Metadata Found");
-            
-            if (meta.gpsCoordinates != null) {
-                openMap.setVisibility(android.view.View.VISIBLE);
-                openMap.setOnClickListener(v -> {
-                    // geo:lat,lon
-                   Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse("geo:" + meta.gpsCoordinates));
-                   try { startActivity(intent); } catch (Exception ignored) {}
-                });
+        List<PhotoItem> cleaned = state.cleaned();
+        views.action.setEnabled(!state.isBusy());
+        views.action.setText(ScreenText.action(this, state));
+        views.action.setOnClickListener(view -> {
+            if (state.canClean() > 0) {
+                clean();
+            } else if (!cleaned.isEmpty()) {
+                share(cleaned);
             } else {
-                openMap.setVisibility(android.view.View.GONE);
+                openPicker();
             }
-        }
-
-        if (share != null) {
-            if (item.getStatus() == ImageModel.STATUS_CLEANED && item.getCleanedUri() != null) {
-                share.setText("Share Cleaned Image");
-                share.setOnClickListener(v -> shareImage(item.getCleanedUri()));
-            } else {
-                share.setText("Share Original");
-                share.setOnClickListener(v -> shareImage(item.getUri()));
-            }
-        }
-
-        if (close != null) close.setOnClickListener(v -> dialog.dismiss());
-        
-        dialog.show();
+        });
     }
 
-    private void shareImage(Uri uri) {
-        Intent shareIntent = new Intent(Intent.ACTION_SEND);
-        shareIntent.setType("image/jpeg");
-        shareIntent.putExtra(Intent.EXTRA_STREAM, uri);
-        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(shareIntent, "Share Image"));
+    /** Covers the sample values on the start screen once, to show what the app does. */
+    private void playDemo() {
+        views.sample.postDelayed(views.sample::redact, DEMO_DELAY_MILLIS);
     }
 
-    private void shareAllCleanedImages() {
-        java.util.ArrayList<Uri> uris = new java.util.ArrayList<>();
-        for (ImageModel item : adapter.getItems()) {
-            if (item.getStatus() == ImageModel.STATUS_CLEANED && item.getCleanedUri() != null) {
-                uris.add(item.getCleanedUri());
-            }
+    private void openPicker() {
+        try {
+            photoPicker.launch(PICKER_TYPES);
+        } catch (ActivityNotFoundException e) {
+            showMessage(R.string.no_picker);
         }
-        
-        if (uris.isEmpty()) {
-            android.widget.Toast.makeText(this, "No cleaned images available to share.", android.widget.Toast.LENGTH_SHORT).show();
+    }
+
+    private void addPhotos(List<Uri> photos) {
+        if (!photos.isEmpty()) model.add(photos);
+    }
+
+    /**
+     * Accepts photos shared by other apps. Only content links are allowed, because a file link could
+     * point at private files inside Exifly itself.
+     */
+    private void importShared(Intent intent) {
+        boolean fromHistory = (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+        if (fromHistory) return;
+
+        List<Uri> shared = new ArrayList<>();
+        if (Intent.ACTION_SEND.equals(intent.getAction())) {
+            shared.add(IntentCompat.getParcelableExtra(intent, Intent.EXTRA_STREAM, Uri.class));
+        } else if (Intent.ACTION_SEND_MULTIPLE.equals(intent.getAction())) {
+            List<Uri> many = IntentCompat.getParcelableArrayListExtra(intent, Intent.EXTRA_STREAM, Uri.class);
+            if (many != null) shared.addAll(many);
+        } else {
             return;
         }
-
-        Intent shareIntent = new Intent(Intent.ACTION_SEND_MULTIPLE);
-        shareIntent.setType("image/jpeg");
-        shareIntent.putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris);
-        shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-        startActivity(Intent.createChooser(shareIntent, "Share All Cleaned Images"));
+        shared.removeIf(uri -> uri == null || !ContentResolver.SCHEME_CONTENT.equals(uri.getScheme()));
+        if (shared.isEmpty()) {
+            showMessage(R.string.nothing_shared);
+        } else {
+            model.add(shared);
+        }
     }
 
-
-
-    private void animateImageAdded() {
-        binding.recyclerView.animate()
-                .scaleX(1.03f)
-                .scaleY(1.03f)
-                .setDuration(150)
-                .withEndAction(() ->
-                        binding.recyclerView.animate()
-                                .scaleX(1f)
-                                .scaleY(1f)
-                                .setDuration(120)
-                                .start()
-                ).start();
+    private void clean() {
+        boolean needsPermission = Build.VERSION.SDK_INT <= Build.VERSION_CODES.P
+                && ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                != PackageManager.PERMISSION_GRANTED;
+        if (needsPermission) {
+            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        } else {
+            model.cleanAll();
+        }
     }
-    private void analyzeMetadata(int index) {
-        if (index < 0 || index >= adapter.getItems().size()) return;
-        
-        ImageModel item = adapter.getItems().get(index);
-        executor.execute(() -> {
-            MetadataInfo info = MetadataManager.extractMetadata(this, item.getUri());
-            
-            runOnUiThread(() -> {
-                item.setMetadata(info);
-                adapter.notifyItemChanged(index);
-            });
-        });
+
+    private void onStoragePermission(boolean granted) {
+        if (granted) {
+            model.cleanAll();
+            return;
+        }
+        Snackbar.make(views.content, R.string.storage_needed, Snackbar.LENGTH_LONG)
+                .setAction(R.string.open_settings, view -> startActivity(new Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", getPackageName(), null))))
+                .show();
+    }
+
+    public void share(List<PhotoItem> cleaned) {
+        ArrayList<Uri> links = new ArrayList<>();
+        for (PhotoItem photo : cleaned) links.add(photo.cleaned().uri());
+        ClipData clip = ClipData.newRawUri(null, links.get(0));
+        for (Uri link : links.subList(1, links.size())) clip.addItem(new ClipData.Item(link));
+
+        Intent send = new Intent(links.size() == 1 ? Intent.ACTION_SEND : Intent.ACTION_SEND_MULTIPLE)
+                .setType(sharedType(cleaned))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        send.setClipData(clip);
+        if (links.size() == 1) {
+            send.putExtra(Intent.EXTRA_STREAM, links.get(0));
+        } else {
+            send.putParcelableArrayListExtra(Intent.EXTRA_STREAM, links);
+        }
+        Intent chooser = Intent.createChooser(send, null)
+                .putExtra(Intent.EXTRA_EXCLUDE_COMPONENTS, new ComponentName[] {getComponentName()});
+        startActivity(chooser);
+    }
+
+    private static String sharedType(List<PhotoItem> cleaned) {
+        ImageFormat first = cleaned.get(0).cleaned().format();
+        boolean same = cleaned.stream().allMatch(photo -> photo.cleaned().format() == first);
+        return same ? first.mimeType : "image/*";
+    }
+
+    private void openDetails(PhotoItem photo) {
+    }
+
+    private void showMessage(@StringRes int message) {
+        Snackbar.make(views.content, message, Snackbar.LENGTH_LONG).show();
     }
 }

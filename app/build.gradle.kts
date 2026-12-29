@@ -52,9 +52,6 @@ dependencies {
     implementation(libs.material)
     implementation(libs.recyclerview)
 
-    implementation("org.apache.commons:commons-imaging:1.0-alpha3")
-    implementation("com.airbnb.android:lottie:6.3.0")
-
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)
     androidTestImplementation(libs.espresso.core)

@@ -1,3 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Exifly</string>
+    <string name="app_name" translatable="false">Exifly</string>
+
+    <!-- Start screen -->
+    <string name="empty_title">Your photos say more than you think</string>
+    <string name="empty_body">Most cameras store the place, the time and the device inside every photo. Exifly shows you what is there and saves a copy without it.</string>
+    <string name="empty_privacy">Exifly has no internet permission, so your photos stay on this phone.</string>
+    <string name="sample_labels">Place\nPhone\nTaken</string>
+    <string name="sample_values" translatable="false">51.50073, -0.12463\nPixel 9 Pro\n18 May 2024, 09:41</string>
+    <string name="sample_description">Example of a location, a phone model and a date being covered up</string>
+    <plurals name="totals_photos">
+        <item quantity="one">%d photo cleaned so far</item>
+        <item quantity="other">%d photos cleaned so far</item>
+    </plurals>
+    <plurals name="totals_locations">
+        <item quantity="one">%d location removed</item>
+        <item quantity="other">%d locations removed</item>
+    </plurals>
+
+    <!-- Header -->
+    <plurals name="title_checking">
+        <item quantity="one">Checking %d photo</item>
+        <item quantity="other">Checking %d photos</item>
+    </plurals>
+    <plurals name="title_location">
+        <item quantity="one">%d photo reveals where it was taken</item>
+        <item quantity="other">%d photos reveal where they were taken</item>
+    </plurals>
+    <plurals name="title_details">
+        <item quantity="one">%d photo contains hidden details</item>
+        <item quantity="other">%d photos contain hidden details</item>
+    </plurals>
+    <plurals name="title_cleaned">
+        <item quantity="one">%d photo is ready to share</item>
+        <item quantity="other">%d photos are ready to share</item>
+    </plurals>
+    <string name="title_cleaning">Cleaning %1$d of %2$d</string>
+    <string name="title_nothing">No hidden details found</string>
+    <string name="title_unusable">Nothing here can be cleaned</string>
+    <string name="subtitle_busy">This happens on your phone.</string>
+    <string name="subtitle_ready">Exifly saves clean copies and leaves your originals alone.</string>
+    <string name="subtitle_cleaned">Clean copies are in %1$s. Your originals still contain the details.</string>
+    <string name="subtitle_unusable">Tap a photo to see why.</string>
+    <plurals name="subtitle_partly_cleaned">
+        <item quantity="one">%d photo could not be cleaned.</item>
+        <item quantity="other">%d photos could not be cleaned.</item>
+    </plurals>
+
+    <!-- Actions -->
+    <string name="action_choose">Choose photos</string>
+    <string name="action_add">Add photos</string>
+    <string name="action_clear">Clear list</string>
+    <plurals name="action_clean">
+        <item quantity="one">Clean %d photo</item>
+        <item quantity="other">Clean %d photos</item>
+    </plurals>
+    <plurals name="action_share">
+        <item quantity="one">Share %d clean photo</item>
+        <item quantity="other">Share %d clean photos</item>
+    </plurals>
+    <string name="keep_names">Keep original file names</string>
+    <string name="open_settings">Settings</string>
+
+    <!-- Photo list -->
+    <string name="photo_unnamed">Unnamed photo</string>
+    <string name="status_checking">Checking</string>
+    <string name="status_cleaning">Cleaning</string>
+    <string name="status_cleaned">Cleaned and saved</string>
+    <string name="status_converted">Cleaned and saved as JPEG</string>
+    <string name="status_location">Reveals location</string>
+    <string name="status_details">Contains hidden details</string>
+    <string name="status_nothing">No hidden details</string>
+    <string name="details_removed">Details removed from the clean copy</string>
+    <string name="location_hidden">Location stored, exact place hidden by Android</string>
+    <string name="location_none">No location</string>
+
+    <!-- Kinds of metadata -->
+    <string name="kind_exif">Camera data (EXIF)</string>
+    <string name="kind_xmp">Editing data (XMP)</string>
+    <string name="kind_iptc">Captions and keywords (IPTC)</string>
+    <string name="kind_comment">Text comments</string>
+    <string name="kind_embedded_image">Preview images</string>
+    <string name="kind_trailing_data">Extra data after the picture</string>
+    <string name="kind_other">Data from other apps</string>
+
+    <!-- Problems -->
+    <string name="error_unsupported">This format is not supported on this phone. Exifly cleans JPEG, PNG and WebP, plus HEIC and AVIF on newer phones.</string>
+    <string name="error_unreadable">The photo could not be opened. Add it again.</string>
+    <string name="error_damaged">The file is damaged.</string>
+    <string name="error_too_large">The photo is too large to process.</string>
+    <string name="error_not_clean">Some details could not be removed, so no copy was saved.</string>
+    <string name="error_not_saved">The copy could not be saved. Check your free space.</string>
+    <string name="no_picker">This phone has no app for choosing photos.</string>
+    <string name="nothing_shared">The other app did not share a photo Exifly can open.</string>
+    <string name="storage_needed">Exifly needs storage access to save clean copies.</string>
 </resources>

@@ -29,8 +29,6 @@
         <item name="textAppearanceBodyLarge">@style/TextAppearance.Exifly.Body</item>
         <item name="textAppearanceBodyMedium">@style/TextAppearance.Exifly.Detail</item>
         <item name="textAppearanceLabelLarge">@style/TextAppearance.Exifly.Button</item>
-        <item name="android:fontFamily">@font/plex_sans</item>
-        <item name="fontFamily">@font/plex_sans</item>
 
         <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Exifly.BottomSheet</item>
         <item name="android:windowBackground">@color/background</item>

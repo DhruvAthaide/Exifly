@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="edge">20dp</dimen>
+    <dimen name="thumbnail">88dp</dimen>
+    <dimen name="reading_width">520dp</dimen>
+</resources>

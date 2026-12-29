@@ -86,10 +86,12 @@ public final class MetadataReader {
         return valid ? new Location(latitude, longitude) : null;
     }
 
+    /** Many cameras repeat the brand, as in "NIKON CORPORATION" and "NIKON Z 6". */
     private static String cameraName(String make, String model) {
         if (make == null) return model;
         if (model == null) return make;
-        return model.regionMatches(true, 0, make, 0, make.length()) ? model : make + " " + model;
+        String brand = make.split(" ")[0];
+        return model.regionMatches(true, 0, brand, 0, brand.length()) ? model : make + " " + model;
     }
 
     private static String clean(String value) {
