@@ -1,0 +1,114 @@
+package com.dhruvathaide.exifly.core;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import android.Manifest;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.net.Uri;
+import android.os.Build;
+import android.os.ParcelFileDescriptor;
+
+import androidx.exifinterface.media.ExifInterface;
+import androidx.test.ext.junit.runners.AndroidJUnit4;
+import androidx.test.platform.app.InstrumentationRegistry;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Runs the whole pipeline on a device, from a tagged photo to a clean one in the real gallery. */
+@RunWith(AndroidJUnit4.class)
+public class PhotoProcessorTest {
+
+    private final Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+    private final List<Uri> saved = new ArrayList<>();
+    private final List<File> copies = new ArrayList<>();
+
+    @Before
+    public void allowSaving() throws IOException {
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.P) return;
+        ParcelFileDescriptor result = InstrumentationRegistry.getInstrumentation().getUiAutomation()
+                .executeShellCommand("pm grant " + context.getPackageName() + " "
+                        + Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        try (InputStream done = new ParcelFileDescriptor.AutoCloseInputStream(result)) {
+            while (done.read() != -1) continue;
+        }
+    }
+
+    @After
+    public void removeFiles() {
+        for (Uri uri : saved) context.getContentResolver().delete(uri, null, null);
+        for (File copy : copies) copy.delete();
+    }
+
+    @Test
+    public void inspect_taggedPhoto_readsPrivateDetails() throws IOException {
+        for (String name : new String[] {"baseline.jpg", "tagged.png", "tagged.webp"}) {
+            PhotoReport report = PhotoProcessor.inspect(context, photo(name));
+            assertTrue(name, report.hasLocation());
+            assertEquals(name, 51.5007, report.location().latitude(), 0.0001);
+            assertEquals(name, -0.1246, report.location().longitude(), 0.0001);
+            assertEquals(name, "SecretMaker SecretPhone 9", report.camera());
+            assertEquals(name, "2024:05:18 09:41:07", report.takenAt());
+            assertFalse(name, report.isClean());
+        }
+    }
+
+    @Test
+    public void clean_taggedPhoto_savesAnIdenticalPictureWithoutMetadata() throws IOException {
+        for (String name : new String[] {"baseline.jpg", "progressive.jpg", "tagged.png", "tagged.webp"}) {
+            Uri source = photo(name);
+            PhotoProcessor.CleanedPhoto cleaned = PhotoProcessor.clean(context, source, "exifly_test");
+            saved.add(cleaned.uri());
+
+            PhotoReport report = PhotoProcessor.inspect(context, cleaned.uri());
+            assertTrue(name, report.isClean());
+            assertEquals(name, cleaned.format().mimeType, context.getContentResolver().getType(cleaned.uri()));
+            assertTrue(name, decode(source).sameAs(decode(cleaned.uri())));
+            try (InputStream in = context.getContentResolver().openInputStream(cleaned.uri())) {
+                assertNotNull(in);
+                assertEquals(name, 90, new ExifInterface(in).getRotationDegrees());
+            }
+        }
+    }
+
+    @Test
+    public void clean_finishedOrFailed_leavesNoPrivateCopies() throws IOException {
+        saved.add(PhotoProcessor.clean(context, photo("baseline.jpg"), "exifly_test").uri());
+        assertThrows(ImageException.class, () -> PhotoProcessor.clean(
+                context, Uri.parse("content://missing.provider/photo"), "exifly_test"));
+        assertEquals(0, new File(context.getCacheDir(), "work").list().length);
+    }
+
+    private Uri photo(String asset) throws IOException {
+        File copy = new File(context.getCacheDir(), asset);
+        copies.add(copy);
+        Context tests = InstrumentationRegistry.getInstrumentation().getContext();
+        try (InputStream in = tests.getAssets().open(asset); OutputStream out = new FileOutputStream(copy)) {
+            byte[] buffer = new byte[8192];
+            for (int count = in.read(buffer); count != -1; count = in.read(buffer)) out.write(buffer, 0, count);
+        }
+        return Uri.fromFile(copy);
+    }
+
+    private Bitmap decode(Uri uri) throws IOException {
+        try (InputStream in = context.getContentResolver().openInputStream(uri)) {
+            return BitmapFactory.decodeStream(in);
+        }
+    }
+}

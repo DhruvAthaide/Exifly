@@ -31,6 +31,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    sourceSets {
+        getByName("androidTest").assets.srcDir("src/test/resources")
+    }
+
     buildFeatures {
         viewBinding = true
     }
